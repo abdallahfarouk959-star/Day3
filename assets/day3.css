@@ -150,7 +150,7 @@ input[type=checkbox] { accent-color: #00629b; width: 20px; height: 20px; }
 .notes-title { display: flex; justify-content: space-between; gap: 20px; align-items: center; margin-bottom: 8px; }
 .notes-title button { cursor: pointer; border: 1px solid #38bdf8; background: #0a2540; color: #ffffff; border-radius: 8px; padding: 7px 12px; }
 #bar button:disabled { opacity: .4; cursor: default; }
-body.fs #bar, :fullscreen #bar, :-webkit-full-screen #bar { display: flex; }
+body.is-fullscreen #stage > #deck > .s { overflow: hidden; }
 [hidden] { display: none !important; }
 @media print { .intro-slide { display: none !important; } .road-step.step { visibility: visible; } .line-reader { display: none; } }
 

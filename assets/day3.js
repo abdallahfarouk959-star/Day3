@@ -97,6 +97,10 @@ document.addEventListener('keydown',function (event) {
 const stage = $('stage'), slides = all('#deck > .s');
 let idx = 0, returnFocus = null;
 function fitStage() {
+  if (document.fullscreenElement || document.webkitFullscreenElement || document.documentElement.classList.contains('is-fullscreen')) {
+    stage.style.transform = 'none';
+    return;
+  }
   const reserved = $('bar').getBoundingClientRect().height + 32;
   const available = Math.max(1, innerHeight - reserved);
   const scale = Math.min(innerWidth / 1600, available / 900);
@@ -142,7 +146,23 @@ function panel(id,button,force) {
   $(id).classList.toggle('show',show); $(id).inert = !show; $(button).classList.toggle('on',show); $(button).setAttribute('aria-expanded',String(show));
 }
 async function fullscreen() {
-  try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen(); } catch (error) { /* Remain usable if fullscreen is unavailable. */ }
+  try {
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      if (document.exitFullscreen) await document.exitFullscreen();
+      else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+    } else {
+      const root = document.documentElement;
+      if (root.requestFullscreen) await root.requestFullscreen();
+      else if (root.webkitRequestFullscreen) root.webkitRequestFullscreen();
+    }
+  } catch (error) { /* Remain usable if fullscreen is unavailable. */ }
+}
+function syncFullscreenState() {
+  const active = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+  document.documentElement.classList.toggle('is-fullscreen', active);
+  document.body.classList.toggle('is-fullscreen', active);
+  $('btn-fs').setAttribute('aria-pressed', String(active));
+  fitStage();
 }
 for (let i = 0; i < slides.length; i++) {
   if (i > 0) { const logo = document.createElement('img'); logo.src = 'logo.jpg'; logo.alt = 'IEEE Aswan Student Branch'; logo.className = 'workshop-logo slide-logo'; slides[i].prepend(logo); }
@@ -160,11 +180,13 @@ on('btn-timer','click',function () { panel('sw','btn-timer'); });
 on('sw-close','click',function () { panel('sw','btn-timer',false); $('btn-timer').focus(); });
 on('btn-fs','click',fullscreen);
 window.addEventListener('resize',fitStage);
-document.addEventListener('fullscreenchange',function () { $('btn-fs').setAttribute('aria-pressed',String(!!document.fullscreenElement)); fitStage(); });
+document.addEventListener('fullscreenchange', syncFullscreenState);
+document.addEventListener('webkitfullscreenchange', syncFullscreenState);
 window.addEventListener('message',function (event) { if (event.source === $('intro-frame').contentWindow && event.data && event.data.type === 'intro-done' && idx === 0) next(); });
 window.addEventListener('hashchange',function () { const id = location.hash.slice(1); for (let i=0;i<slides.length;i++) if (slides[i].id === id) go(i); });
 document.addEventListener('keydown',function (event) {
   if (event.ctrlKey || event.metaKey || event.altKey) return;
+  if (event.key.toLowerCase() === 'f' && !event.target.closest('input,textarea')) { event.preventDefault(); fullscreen(); return; }
   if ($('overview').classList.contains('show')) {
     if (event.key === 'Escape' || event.key.toLowerCase() === 'o') { event.preventDefault(); overview(false); }
     if (event.key === 'Tab') { const buttons = all('button',$('overview')); const first=buttons[0],last=buttons[buttons.length-1]; if (event.shiftKey && document.activeElement===first) {event.preventDefault();last.focus();} else if (!event.shiftKey && document.activeElement===last) {event.preventDefault();first.focus();} }
@@ -183,7 +205,6 @@ document.addEventListener('keydown',function (event) {
   else if(event.key.toLowerCase()==='o')overview();
   else if(event.key.toLowerCase()==='s')panel('notes-drawer','btn-notes');
   else if(event.key.toLowerCase()==='t')panel('sw','btn-timer');
-  else if(event.key.toLowerCase()==='f')fullscreen();
   else if(event.key.toLowerCase()==='r') { if(idx===0)$('intro-frame').contentWindow.postMessage({type:'replay'},'*'); else {const steps=all('.step',slides[idx]);for(let i=0;i<steps.length;i++)steps[i].classList.remove('vis');updateUI();} }
   else if(event.key==='Escape') {panel('notes-drawer','btn-notes',false);panel('sw','btn-timer',false);}
 });

@@ -528,3 +528,45 @@ ul.clean li::before { right: auto; inset-inline-start: 0; }
 .g2 > *, .g3 > *, .g4 > * { flex: 1; min-width: 0; }
 .ov-grid { flex-wrap: wrap; }
 .ov-item { flex: 1 1 290px; text-align: left; }
+
+/* Fullscreen uses the complete viewport; the dock is available after exit. */
+:fullscreen, :-webkit-full-screen, html.is-fullscreen, body.is-fullscreen {
+  width: 100vw !important;
+  height: 100vh !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  overflow: hidden !important;
+}
+:fullscreen body, :-webkit-full-screen body, html.is-fullscreen body, body.is-fullscreen {
+  width: 100vw !important;
+  height: 100vh !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+:fullscreen #stage, :-webkit-full-screen #stage, .is-fullscreen #stage {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  transform: none !important;
+  overflow: hidden !important;
+}
+:fullscreen #stage > #deck > .s, :-webkit-full-screen #stage > #deck > .s, .is-fullscreen #stage > #deck > .s {
+  overflow: hidden !important;
+}
+:fullscreen #bar, :-webkit-full-screen #bar, html.is-fullscreen #bar, body.is-fullscreen #bar {
+  display: none !important;
+  visibility: hidden !important;
+}
